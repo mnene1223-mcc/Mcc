@@ -24,6 +24,7 @@ import CoinHistoryPage from "./pages/CoinHistoryPage";
 import CoinSellersPage from "./pages/CoinSellersPage";
 import TaskCenterPage from "./pages/TaskCenterPage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
+import VerifyIdentityPage from "./pages/VerifyIdentityPage";
 
 export default function App() {
   return (
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="/recharge/sellers" element={<CoinSellersPage />} />
           <Route path="/task-center" element={<TaskCenterPage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
+          <Route path="/verify-identity" element={<VerifyIdentityPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/settings/blocked" element={<BlockedListPage />} />
           <Route path="/settings/bind-account" element={<BindAccountPage />} />

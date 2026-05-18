@@ -5,8 +5,18 @@ import { createClient } from "@supabase/supabase-js";
 import { getTransactionStatus, registerIPN, getIpnList, submitOrder } from "./src/services/pesapalService";
 import dotenv from "dotenv";
 import { v4 as uuidv4 } from "uuid";
+import { GoogleGenAI, Type } from "@google/genai";
 
 dotenv.config();
+
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
+  httpOptions: {
+    headers: {
+      'User-Agent': 'aistudio-build',
+    }
+  }
+});
 
 async function startServer() {
   const app = express();
@@ -27,6 +37,70 @@ async function startServer() {
   });
 
   /**
+   * AI Identity Verification
+   */
+  app.post("/api/verify-identity", async (req, res) => {
+    const { profilePhotoUrl, selfieDataUri, userId } = req.body;
+
+    if (!profilePhotoUrl || !selfieDataUri || !userId) {
+      return res.status(400).json({ error: "Missing required fields" });
+    }
+
+    try {
+      // 1. Fetch the profile photo as base64
+      const profilePhotoRes = await fetch(profilePhotoUrl);
+      const profilePhotoBlob = await profilePhotoRes.arrayBuffer();
+      const profilePhotoBase64 = Buffer.from(profilePhotoBlob).toString('base64');
+
+      // 2. Prepare Gemini prompt
+      const selfieBase64 = selfieDataUri.split(',')[1];
+      
+      const response = await ai.models.generateContent({
+        model: "gemini-3-flash-preview",
+        contents: [
+          {
+            parts: [
+              { text: "Compare these two images. One is a profile photo, the other is a selfie for verification. Do they appear to be the same person? Return a JSON object with 'isMatch' (boolean) and 'confidence' (number 0-1)." },
+              { inlineData: { data: profilePhotoBase64, mimeType: "image/jpeg" } },
+              { inlineData: { data: selfieBase64, mimeType: "image/jpeg" } }
+            ]
+          }
+        ],
+        config: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              isMatch: { type: Type.BOOLEAN },
+              confidence: { type: Type.NUMBER }
+            },
+            required: ["isMatch", "confidence"]
+          }
+        }
+      });
+
+      const result = JSON.parse(response.text);
+
+      if (result.isMatch && result.confidence >= 0.8) {
+        if (supabase) {
+          // Update profile verification status
+          await supabase.from("profiles").update({ is_verified: true }).eq("id", userId);
+          // Update balance verification status (mirroring client logic)
+          await supabase.from("balances").update({ is_verified: true }).eq("id", userId);
+          
+          console.log(`[AI Verification] User ${userId} verified successfully (Confidence: ${result.confidence})`);
+        }
+        res.json({ isMatch: true, confidence: result.confidence });
+      } else {
+        res.json({ isMatch: false, confidence: result.confidence });
+      }
+    } catch (error: any) {
+      console.error("[Verification Error]:", error.message);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  /**
    * PesaPal Diagnostics endpoint.
    * Helps register and verify IPN configuration.
    */
@@ -34,11 +108,15 @@ async function startServer() {
     const consumerKey = process.env.PESAPAL_CONSUMER_KEY;
     const consumerSecret = process.env.PESAPAL_CONSUMER_SECRET;
     const ipnUrl = process.env.PESAPAL_IPN_URL;
+    const baseUrl = process.env.PESAPAL_BASE_URL || "https://cybqa.pesapal.com/pesapalv3";
+    const isLive = baseUrl.includes("pay.pesapal.com");
 
     if (!consumerKey || !consumerSecret) {
       return res.status(400).json({
         status: "Config Error",
-        message: "PesaPal credentials missing. Please set PESAPAL_CONSUMER_KEY and PESAPAL_CONSUMER_SECRET."
+        environment: isLive ? "LIVE" : "SANDBOX",
+        message: "PesaPal credentials missing. Please set PESAPAL_CONSUMER_KEY and PESAPAL_CONSUMER_SECRET in settings.",
+        pesapal_portal: isLive ? "https://www.pesapal.com/dashboard" : "https://cybqa.pesapal.com/pesapalv3"
       });
     }
 
@@ -60,12 +138,14 @@ async function startServer() {
       res.json({
         message: "PesaPal Diagnostics",
         status: "Connected",
+        environment: isLive ? "LIVE" : "SANDBOX",
+        base_url: baseUrl,
         target_url: ipnUrl || "Not set (PESAPAL_IPN_URL missing)",
         instruction: currentIpn 
-          ? `SUCCESS! Your IPN ID is found. Use the value of 'recommended_ipn_id' below.` 
+          ? `SUCCESS! Your IPN ID is found. Use the value in 'recommended_ipn_id' below for your PESAPAL_IPN_ID variable.` 
           : ipnUrl 
-            ? `IPN URL configured but not found in registered list. Check registration_attempt.`
-            : `Set PESAPAL_IPN_URL to your public webhook URL (e.g. https://your-domain.com/api/webhooks/pesapal)`,
+            ? `IPN URL configured but not appearing in list yet. Registration attempt status: ${registrationAttempt?.status || 'Unknown'}.`
+            : `STEP 1: Set PESAPAL_IPN_URL to your public webhook URL (e.g. https://mcc-snowy.vercel.app/api/webhooks/pesapal). Then refresh this page.`,
         recommended_ipn_id: currentIpn?.ipn_id || "Not found yet",
         registration_attempt: registrationAttempt,
         currently_registered_ipns: ipnList
@@ -74,7 +154,9 @@ async function startServer() {
       console.error("[PesaPal Diagnostics Error]:", error.message);
       res.status(500).json({
         error: "Diagnostics Failed",
-        message: error.message
+        environment: isLive ? "LIVE" : "SANDBOX",
+        message: error.message,
+        tip: "Check if your PESAPAL_CONSUMER_KEY matches the environment (Sandbox vs Live)."
       });
     }
   });

@@ -16,10 +16,14 @@ export interface PesaPalStatusResponse {
   currency: string;
 }
 
+const getBaseUrl = () => {
+  return process.env.PESAPAL_BASE_URL || "https://cybqa.pesapal.com/pesapalv3";
+};
+
 export async function getPesaPalAccessToken(): Promise<string> {
   const consumerKey = process.env.PESAPAL_CONSUMER_KEY;
   const consumerSecret = process.env.PESAPAL_CONSUMER_SECRET;
-  const baseUrl = process.env.PESAPAL_BASE_URL || "https://cybqa.pesapal.com/pesapalv3";
+  const baseUrl = getBaseUrl();
 
   if (!consumerKey || !consumerSecret) {
     throw new Error("PesaPal credentials are not configured in environment variables.");
@@ -47,7 +51,7 @@ export async function getPesaPalAccessToken(): Promise<string> {
 }
 
 export async function getTransactionStatus(orderTrackingId: string): Promise<PesaPalStatusResponse> {
-  const baseUrl = process.env.PESAPAL_BASE_URL || "https://cybqa.pesapal.com/pesapalv3";
+  const baseUrl = getBaseUrl();
   const token = await getPesaPalAccessToken();
 
   const response = await fetch(
@@ -71,7 +75,7 @@ export async function getTransactionStatus(orderTrackingId: string): Promise<Pes
 }
 
 export async function registerIPN(url: string): Promise<any> {
-  const baseUrl = process.env.PESAPAL_BASE_URL || "https://cybqa.pesapal.com/pesapalv3";
+  const baseUrl = getBaseUrl();
   const token = await getPesaPalAccessToken();
 
   const response = await fetch(`${baseUrl}/api/URLSetup/RegisterIPN`, {
@@ -96,7 +100,7 @@ export async function registerIPN(url: string): Promise<any> {
 }
 
 export async function getIpnList(): Promise<any[]> {
-  const baseUrl = process.env.PESAPAL_BASE_URL || "https://cybqa.pesapal.com/pesapalv3";
+  const baseUrl = getBaseUrl();
   const token = await getPesaPalAccessToken();
 
   const response = await fetch(`${baseUrl}/api/URLSetup/GetIpnList`, {
@@ -117,7 +121,7 @@ export async function getIpnList(): Promise<any[]> {
 }
 
 export async function submitOrder(orderRequest: any): Promise<any> {
-  const baseUrl = process.env.PESAPAL_BASE_URL || "https://cybqa.pesapal.com/pesapalv3";
+  const baseUrl = getBaseUrl();
   const token = await getPesaPalAccessToken();
 
   const response = await fetch(`${baseUrl}/api/Transactions/SubmitOrderRequest`, {

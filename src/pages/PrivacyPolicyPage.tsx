@@ -25,42 +25,37 @@ export default function PrivacyPolicyPage() {
         </div>
 
         <section className="space-y-3">
-          <h3 className="text-xs font-black text-black uppercase tracking-widest flex items-center gap-2">
-            <span className="w-5 h-5 bg-blue-50 rounded-full flex items-center justify-center text-blue-600 font-mono text-[10px]">1</span>
-            Data Collection
-          </h3>
+          <h2 className="text-base font-bold text-black uppercase tracking-tight">1. Information We Collect</h2>
           <p className="text-[13px] text-gray-600 leading-relaxed font-medium">
             We collect information you provide directly to us, such as your name, date of birth, gender, country, and profile photos. We also collect data about your interactions within the app to improve your experience.
           </p>
         </section>
 
         <section className="space-y-3">
-          <h3 className="text-xs font-black text-black uppercase tracking-widest flex items-center gap-2">
-            <span className="w-5 h-5 bg-blue-50 rounded-full flex items-center justify-center text-blue-600 font-mono text-[10px]">2</span>
-            Usage & Improvements
-          </h3>
+          <h2 className="text-base font-bold text-black uppercase tracking-tight">2. How We Use Your Information</h2>
           <p className="text-[13px] text-gray-600 leading-relaxed font-medium">
             We use the information to provide, maintain, and improve our services, including matching you with other users based on your preferences and location through our real-time MatchFlow engine.
           </p>
         </section>
 
         <section className="space-y-3">
-          <h3 className="text-xs font-black text-black uppercase tracking-widest flex items-center gap-2">
-            <span className="w-5 h-5 bg-blue-50 rounded-full flex items-center justify-center text-blue-600 font-mono text-[10px]">3</span>
-            Community Safety
-          </h3>
+          <h2 className="text-base font-bold text-black uppercase tracking-tight">3. Data Sharing</h2>
           <p className="text-[13px] text-gray-600 leading-relaxed font-medium">
-            Your profile information (name, age, photo, bio) is visible to other users. We do not sell your personal data. We take security seriously and verify identities to prevent fraud and ensure a respectful community.
+            Your profile information (name, age, photo, bio) is visible to other users of the service. We do not sell your personal data to third parties. We take security seriously and verify identities to ensure a safer community.
           </p>
         </section>
 
         <section className="space-y-3">
-          <h3 className="text-xs font-black text-black uppercase tracking-widest flex items-center gap-2">
-            <span className="w-5 h-5 bg-blue-50 rounded-full flex items-center justify-center text-blue-600 font-mono text-[10px]">4</span>
-            Your Control
-          </h3>
+          <h2 className="text-base font-bold text-black uppercase tracking-tight">4. Data Security</h2>
           <p className="text-[13px] text-gray-600 leading-relaxed font-medium">
-            You can update your profile information at any time. You can also request the deletion of your account through the app settings, which will remove your data from our active storage systems within 30 days.
+            We take reasonable measures to protect your personal information from loss, theft, and unauthorized access. Identity verification helps ensuring a respectful community.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-base font-bold text-black uppercase tracking-tight">5. Your Choices</h2>
+          <p className="text-[13px] text-gray-600 leading-relaxed font-medium">
+            You can update your profile information at any time. You can also request the deletion of your account through the app settings, which will remove your personal data from our active servers within 30 days.
           </p>
         </section>
       </main>
