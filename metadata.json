@@ -1,0 +1,8 @@
+{
+  "name": "MatchFlow",
+  "description": "Connect with Heart. A real-time chat application for seamless connections.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
